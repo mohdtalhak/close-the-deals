@@ -24,13 +24,13 @@ export function LeaderboardModal({
 
   return (
     <div
-      className="fixed inset-0 z-40 flex items-center justify-center p-4"
+      className="fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-4"
       style={{ backgroundColor: 'rgba(6, 10, 20, 0.84)' }}
       role="dialog"
       aria-modal="true"
       aria-label="Top 3 Leaderboard"
     >
-      <div className="w-full max-w-lg rounded-xl border border-slate-700/80 bg-[#0f172a] shadow-2xl overflow-hidden flex flex-col">
+      <div className="w-full max-w-lg max-h-[88dvh] rounded-xl border border-slate-700/80 bg-[#0f172a] shadow-2xl overflow-y-auto flex flex-col">
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800">
           <div className="flex items-center gap-3">
             <Trophy className="w-5 h-5 text-amber-400 shrink-0" />

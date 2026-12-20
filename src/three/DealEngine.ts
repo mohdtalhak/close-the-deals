@@ -51,6 +51,42 @@ const CAMERA_PRESETS: Record<
   },
 };
 
+const BOARD_FIT_WIDTH = 20.4;
+const BOARD_FIT_DEPTH = 11.4;
+
+function computeResponsiveCamera(
+  preset: CameraPreset,
+  aspect: number,
+): { pos: THREE.Vector3; target: THREE.Vector3; fov: number } {
+  const safeAspect = Math.max(0.38, Math.min(2.8, aspect || 1.77));
+  const base = CAMERA_PRESETS[preset];
+  const vFovRad = THREE.MathUtils.degToRad(base.fov);
+  const tanHalfVFov = Math.tan(vFovRad / 2);
+  const tanHalfHFov = tanHalfVFov * safeAspect;
+
+  const distForWidth = (BOARD_FIT_WIDTH / 2) / tanHalfHFov;
+  const distForDepth = (BOARD_FIT_DEPTH / 2) / tanHalfVFov;
+
+  const baseDist = Math.hypot(base.pos.y - base.target.y, base.pos.z - base.target.z);
+  const neededDist = Math.max(
+    baseDist,
+    distForWidth * (safeAspect < 1 ? 1.06 : 0.96),
+    distForDepth * 0.92,
+  );
+  const scale = neededDist / baseDist;
+  const portraitLift = safeAspect < 0.85 ? 1.12 : 1.0;
+
+  return {
+    pos: new THREE.Vector3(
+      base.target.x + (base.pos.x - base.target.x) * scale,
+      base.target.y + (base.pos.y - base.target.y) * scale * portraitLift,
+      base.target.z + (base.pos.z - base.target.z) * scale,
+    ),
+    target: base.target.clone(),
+    fov: safeAspect < 0.7 ? 42 : base.fov,
+  };
+}
+
 export interface EngineCallbacks {
   onHudUpdate: (snapshot: HudSnapshot) => void;
   onCallout: (callout: FloatingCallout) => void;
@@ -160,6 +196,8 @@ export class DealEngine {
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
     this.renderer.setSize(width, height);
+    this.renderer.domElement.style.touchAction = 'none';
+    this.renderer.domElement.style.display = 'block';
     container.appendChild(this.renderer.domElement);
 
     this.renderer.domElement.addEventListener('webglcontextlost', (e) => {
@@ -174,11 +212,15 @@ export class DealEngine {
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     pmrem.dispose();
 
+    const initialCam = computeResponsiveCamera(this.cameraPreset, width / Math.max(1, height));
+    this.camPos.copy(initialCam.pos);
+    this.camTarget.copy(initialCam.target);
+
     this.camera = new THREE.PerspectiveCamera(
-      CAMERA_PRESETS.broadcast.fov,
-      width / height,
+      initialCam.fov,
+      width / Math.max(1, height),
       0.5,
-      100,
+      140,
     );
     this.camera.position.copy(this.camPos);
     this.camera.lookAt(this.camTarget);
@@ -324,6 +366,10 @@ export class DealEngine {
   private rebuildDeck(isDemo: boolean): void {
     this.clearCards();
     const deck = isDemo ? generateDemoDeck() : generateRoundDeck();
+    const isCoarsePointer =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(pointer: coarse)').matches;
+
     deck.forEach((data, idx) => {
       const target = isDemo
         ? new THREE.Vector3(
@@ -334,6 +380,9 @@ export class DealEngine {
         : this.getStageSlotPosition(0, idx);
       const spawn = new THREE.Vector3(target.x, target.y + 1.5 + idx * 0.06, target.z);
       const entity = buildCardEntity(data, this.sharedCards, this.anisotropy, spawn);
+      if (isCoarsePointer) {
+        entity.hitMesh.scale.set(1.22, 1.35, 1.28);
+      }
       entity.targetPos.copy(target);
       entity.targetRotY = isDemo ? 0 : ((idx % 5) - 2) * 0.018;
       this.scene.add(entity.group);
@@ -743,6 +792,13 @@ export class DealEngine {
     }
     if (!picked) return;
 
+    e.preventDefault();
+    try {
+      this.renderer.domElement.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore synthetic events without active pointerId
+    }
+
     this.draggedCard = picked;
     picked.dragCheckpointStage = picked.data.stage;
     this.sound.playPickup();
@@ -1008,7 +1064,7 @@ export class DealEngine {
       this.elapsedInRound += dt * 0.55;
     }
 
-    const preset = CAMERA_PRESETS[this.cameraPreset];
+    const preset = computeResponsiveCamera(this.cameraPreset, this.camera.aspect);
     const camLambda = 5.5;
     this.camPos.x = THREE.MathUtils.damp(this.camPos.x, preset.pos.x, camLambda, dt);
     this.camPos.y = THREE.MathUtils.damp(this.camPos.y, preset.pos.y, camLambda, dt);

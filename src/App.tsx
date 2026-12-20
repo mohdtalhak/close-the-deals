@@ -174,7 +174,7 @@ export default function App() {
   const topScore = entries[0]?.score ?? 0;
 
   return (
-    <div className="relative w-full h-full overflow-hidden bg-[#0b1120]">
+    <div className="relative w-full h-[100dvh] overflow-hidden bg-[#0b1120]">
       {/* Dedicated isolated WebGL canvas container */}
       <div
         ref={mountRef}
@@ -202,12 +202,12 @@ export default function App() {
               style={{ left: `${c.xPct}%`, top: `${c.yPct}%` }}
             >
               <div
-                className={`text-2xl font-bold tracking-tight drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] font-mono tabular-nums ${colorClass}`}
+                className={`text-lg sm:text-2xl font-bold tracking-tight drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] font-mono tabular-nums ${colorClass}`}
               >
                 {c.text}
               </div>
               {c.subtext && (
-                <div className="text-[11px] font-semibold tracking-wide text-slate-100 drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]">
+                <div className="text-[10px] sm:text-[11px] font-semibold tracking-wide text-slate-100 drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]">
                   {c.subtext}
                 </div>
               )}
@@ -217,10 +217,13 @@ export default function App() {
       </div>
 
       {/* Minimal Top HUD */}
-      <header className="pointer-events-none fixed top-0 inset-x-0 z-20 flex items-center justify-between gap-4 px-5 py-3 bg-gradient-to-b from-[#070b14]/92 via-[#070b14]/70 to-transparent">
+      <header
+        className="pointer-events-none fixed top-0 inset-x-0 z-20 flex items-center justify-between gap-2 sm:gap-4 px-3 sm:px-5 pb-2 bg-gradient-to-b from-[#070b14]/92 via-[#070b14]/70 to-transparent"
+        style={{ paddingTop: 'max(0.6rem, env(safe-area-inset-top))' }}
+      >
         <div className="pointer-events-auto flex items-center gap-3 min-w-0">
           <h1
-            className="text-lg md:text-xl font-bold tracking-tight text-slate-100 whitespace-nowrap shrink-0"
+            className="text-sm sm:text-lg md:text-xl font-bold tracking-tight text-slate-100 whitespace-nowrap truncate"
             style={{ fontFamily: 'var(--font-display)' }}
           >
             Close the Deals
@@ -233,7 +236,7 @@ export default function App() {
         {/* Center: Spectator Time Counter */}
         <div className="flex flex-col items-center shrink-0">
           <div
-            className={`font-mono tabular-nums text-2xl md:text-3xl font-bold leading-none tracking-tight ${
+            className={`font-mono tabular-nums text-xl sm:text-2xl md:text-3xl font-bold leading-none tracking-tight ${
               hud.phase === 'demo'
                 ? 'text-amber-300'
                 : timerUrgent
@@ -245,7 +248,7 @@ export default function App() {
           >
             {hud.phase === 'demo' ? 'DEMO' : `${hud.timeRemaining.toFixed(2)}s`}
           </div>
-          <div className="mt-1.5 w-36 md:w-48 h-1.5 rounded-full bg-slate-800/90 overflow-hidden">
+          <div className="mt-1 w-24 sm:w-36 md:w-48 h-1.5 rounded-full bg-slate-800/90 overflow-hidden">
             <div
               className={`h-full transition-[transform] duration-75 origin-left ${
                 hud.phase === 'demo'
@@ -272,7 +275,7 @@ export default function App() {
             >
               ${hud.score.toLocaleString()}
             </div>
-            <div className="mt-1 w-20 md:w-24 h-1 rounded-full bg-slate-800 overflow-hidden ml-auto">
+            <div className="mt-1 w-14 sm:w-20 md:w-24 h-1 rounded-full bg-slate-800 overflow-hidden ml-auto">
               <div
                 className={`h-full origin-left ${hud.wonRound ? 'bg-emerald-400' : 'bg-amber-400'}`}
                 style={{ width: `${progressToTarget}%` }}
@@ -307,10 +310,10 @@ export default function App() {
       {/* Visual Demo Step Caption Strip */}
       {hud.phase === 'demo' && hud.demoCaption && (
         <div
-          className="fixed top-[78px] left-1/2 -translate-x-1/2 z-20 w-[min(640px,92vw)] rounded-xl border border-amber-400/50 px-5 py-3 flex flex-wrap items-center justify-between gap-3 shadow-2xl"
+          className="fixed top-[62px] sm:top-[76px] left-1/2 -translate-x-1/2 z-20 w-[min(640px,94vw)] rounded-xl border border-amber-400/50 px-3.5 sm:px-5 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2.5 shadow-2xl"
           style={{ backgroundColor: 'rgba(11, 17, 32, 0.92)' }}
         >
-          <p className="text-sm font-medium text-slate-100 leading-snug flex-1 min-w-[200px]">
+          <p className="text-xs sm:text-sm font-medium text-slate-100 leading-snug flex-1 min-w-[180px]">
             {hud.demoCaption}
           </p>
           <div className="flex items-center gap-2 shrink-0">
@@ -334,28 +337,28 @@ export default function App() {
 
       {/* Landing Attract Overlay */}
       {hud.phase === 'idle' && !showLeaderboard && (
-        <div className="fixed inset-0 z-20 flex items-center justify-center p-4 pointer-events-none">
+        <div className="fixed inset-0 z-20 flex items-center justify-center p-3 sm:p-4 pointer-events-none">
           <div
-            className="pointer-events-auto w-full max-w-md rounded-xl border border-slate-700/80 px-7 py-6 shadow-2xl text-center"
-            style={{ backgroundColor: 'rgba(11, 17, 32, 0.91)' }}
+            className="pointer-events-auto w-full max-w-md max-h-[84dvh] overflow-y-auto rounded-xl border border-slate-700/80 px-5 sm:px-7 py-5 sm:py-6 shadow-2xl text-center"
+            style={{ backgroundColor: 'rgba(11, 17, 32, 0.92)' }}
           >
             <h2
-              className="text-3xl md:text-4xl font-bold tracking-tight text-slate-100 mb-2"
+              className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-slate-100 mb-2"
               style={{ fontFamily: 'var(--font-display)', textWrap: 'balance' }}
             >
               Close the Deals
             </h2>
-            <p className="text-sm text-slate-300 leading-relaxed mb-5">
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4 sm:mb-5">
               20 leads sit in Stage 1. Most stay plain until you drag them into Stage 2—and the rare
-              shiny <span className="font-semibold text-amber-300">Gold VIP</span> card can betray
-              you in Stage 3. Shred revealed traps instead of closing them!
+              shiny <span className="font-semibold text-amber-300">Gold VIP</span> cards hide one
+              betrayal trap in Stage 3. Shred revealed traps instead of closing them!
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-2.5 mb-3">
               <button
                 type="button"
                 onClick={handleStartRound}
-                className="px-5 py-2.5 text-sm font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-lg transition-colors flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
+                className="min-h-[44px] px-5 py-2.5 text-sm font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-lg transition-colors flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Play className="w-4 h-4 fill-current" />
                 Play Round (30s)
@@ -363,7 +366,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleStartDemo}
-                className="px-4 py-2.5 text-sm font-medium text-sky-300 hover:text-sky-200 border border-sky-500/50 hover:border-sky-400 rounded-lg transition-colors flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
+                className="min-h-[44px] px-4 py-2.5 text-sm font-medium text-sky-300 hover:text-sky-200 border border-sky-500/50 hover:border-sky-400 rounded-lg transition-colors flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <PlayCircle className="w-4 h-4" />
                 Watch Demo
@@ -373,14 +376,18 @@ export default function App() {
             <button
               type="button"
               onClick={() => setShowLeaderboard(true)}
-              className="px-3.5 py-1.5 text-xs font-medium text-slate-300 hover:text-white inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="min-h-[40px] px-3.5 py-1.5 text-xs font-medium text-slate-300 hover:text-white inline-flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <Trophy className="w-3.5 h-3.5 text-amber-400" />
               View Top 3 Leaderboard
             </button>
 
+            <p className="mt-2 sm:hidden text-[11px] text-slate-400">
+              Rotate sideways for bigger cards on phone.
+            </p>
+
             {topScore > 0 && (
-              <p className="mt-3 text-xs text-slate-400 tabular-nums">
+              <p className="mt-2 text-xs text-slate-400 tabular-nums">
                 Current #1 Score: ${topScore.toLocaleString()} ({entries[0].playerName})
               </p>
             )}
@@ -391,13 +398,13 @@ export default function App() {
       {/* Post-Game Result Modal (Prize tiers removed) */}
       {hud.phase === 'ended' && !showLeaderboard && (
         <div
-          className="fixed inset-0 z-30 flex items-center justify-center p-4"
+          className="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-4"
           style={{ backgroundColor: 'rgba(6, 10, 20, 0.78)' }}
           role="dialog"
           aria-modal="true"
           aria-label="Round Complete"
         >
-          <div className="w-full max-w-md rounded-xl border border-slate-700/90 bg-[#0f172a] px-7 py-6 shadow-2xl text-center">
+          <div className="w-full max-w-md max-h-[88dvh] overflow-y-auto rounded-xl border border-slate-700/90 bg-[#0f172a] px-5 sm:px-7 py-5 sm:py-6 shadow-2xl text-center">
             <div className="text-xs font-medium text-slate-400 mb-1">
               {hud.wonRound ? 'Target Cleared' : "Time's Up"}
             </div>
@@ -493,12 +500,13 @@ export default function App() {
 
       {/* Collapsible Unified Bottom Control Dock */}
       <div
-        className="fixed bottom-4 left-1/2 z-20 flex flex-col items-center transition-transform duration-200 ease-out"
+        className="fixed left-1/2 z-20 flex flex-col items-center transition-transform duration-200 ease-out"
         style={{
+          bottom: 'max(0.75rem, env(safe-area-inset-bottom))',
           transform: dockCollapsed
             ? 'translate(-50%, calc(100% - 26px))'
             : 'translate(-50%, 0)',
-          maxWidth: 'min(920px, 95vw)',
+          maxWidth: 'min(920px, 96vw)',
         }}
       >
         <button
@@ -513,53 +521,56 @@ export default function App() {
         </button>
 
         <div
-          className="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-700/80 shadow-2xl"
+          className="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-slate-700/80 shadow-2xl"
           style={{ backgroundColor: 'rgba(15, 23, 42, 0.9)' }}
         >
           <button
             type="button"
             onClick={handleStartRound}
-            className="px-3.5 py-2 text-xs font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-lg transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+            className="min-h-[40px] px-3 sm:px-3.5 py-2 text-xs font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-lg transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
           >
-            {hud.phase === 'playing' ? <RotateCcw className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 fill-current" />}
-            {hud.phase === 'playing' ? 'Restart' : 'Start Round'}
+            {hud.phase === 'playing' ? <RotateCcw className="w-4 h-4 sm:w-3.5 sm:h-3.5" /> : <Play className="w-4 h-4 sm:w-3.5 sm:h-3.5 fill-current" />}
+            <span>{hud.phase === 'playing' ? 'Restart' : 'Start'}</span>
           </button>
 
           <button
             type="button"
             onClick={hud.phase === 'demo' ? handleStopDemo : handleStartDemo}
-            className="px-3 py-2 text-xs font-medium text-sky-300 hover:text-sky-200 hover:bg-slate-800 rounded-lg transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+            aria-label={hud.phase === 'demo' ? 'Stop demo' : 'Watch demo'}
+            className="min-h-[40px] min-w-[40px] px-2.5 sm:px-3 py-2 text-xs font-medium text-sky-300 hover:text-sky-200 hover:bg-slate-800 rounded-lg transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <PlayCircle className="w-3.5 h-3.5" />
-            {hud.phase === 'demo' ? 'Stop Demo' : 'Watch Demo'}
+            <PlayCircle className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
+            <span className="hidden sm:inline">{hud.phase === 'demo' ? 'Stop Demo' : 'Watch Demo'}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setShowLeaderboard(true)}
-            className="px-3 py-2 text-xs font-medium text-slate-200 hover:text-white hover:bg-slate-800 rounded-lg transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+            aria-label="Top 3 leaderboard"
+            className="min-h-[40px] min-w-[40px] px-2.5 sm:px-3 py-2 text-xs font-medium text-slate-200 hover:text-white hover:bg-slate-800 rounded-lg transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <Trophy className="w-3.5 h-3.5 text-amber-400" />
-            Top 3
+            <Trophy className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-amber-400" />
+            <span className="hidden sm:inline">Top 3</span>
           </button>
 
           <button
             type="button"
             onClick={handleToggleCamera}
-            className="px-3 py-2 text-xs font-medium text-slate-200 hover:text-white hover:bg-slate-800 rounded-lg transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+            aria-label="Switch camera view"
+            className="min-h-[40px] min-w-[40px] px-2.5 sm:px-3 py-2 text-xs font-medium text-slate-200 hover:text-white hover:bg-slate-800 rounded-lg transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <Camera className="w-3.5 h-3.5 text-sky-400" />
-            {cameraPreset === 'broadcast' ? 'Top-Down' : 'Broadcast'}
+            <Camera className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-sky-400" />
+            <span className="hidden sm:inline">{cameraPreset === 'broadcast' ? 'Top-Down' : 'Broadcast'}</span>
           </button>
 
           <button
             type="button"
             onClick={handleToggleMute}
             aria-label={muted ? 'Unmute audio' : 'Mute audio'}
-            className="px-3 py-2 text-xs font-medium text-slate-200 hover:text-white hover:bg-slate-800 rounded-lg transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+            className="min-h-[40px] min-w-[40px] px-2.5 sm:px-3 py-2 text-xs font-medium text-slate-200 hover:text-white hover:bg-slate-800 rounded-lg transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
           >
-            {muted ? <VolumeX className="w-3.5 h-3.5 text-slate-400" /> : <Volume2 className="w-3.5 h-3.5 text-emerald-400" />}
-            {muted ? 'Muted' : 'Sound'}
+            {muted ? <VolumeX className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-slate-400" /> : <Volume2 className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-emerald-400" />}
+            <span className="hidden sm:inline">{muted ? 'Muted' : 'Sound'}</span>
           </button>
 
           {hud.phase === 'playing' && (
