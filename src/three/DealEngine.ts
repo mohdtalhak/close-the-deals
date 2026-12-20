@@ -487,6 +487,35 @@ export class DealEngine {
   }
 
   private getGateWarningState(gateIndex: number): 'open' | 'warn' | 'closed' {
+    if (this.phase === 'demo') {
+      const t = this.demoTime;
+      // Show live gate cycling & a dramatic red-gate pause on Gate 1 (between Stage 2 & 3) during Step 1!
+      if (gateIndex === 1) {
+        if (t >= 1.7 && t < 2.25) return 'warn';
+        if (t >= 2.25 && t < 3.65) return 'closed';
+        if (t >= 8.0 && t < 8.55) return 'warn';
+        if (t >= 8.55 && t < 9.7) return 'closed';
+        return 'open';
+      }
+      if (gateIndex === 0) {
+        if (t >= 2.6 && t < 3.0) return 'warn';
+        if (t >= 3.0 && t < 4.1) return 'closed';
+        if (t >= 7.1 && t < 7.55) return 'warn';
+        if (t >= 7.55 && t < 8.65) return 'closed';
+        return 'open';
+      }
+      // Gate 2 (Stage 3 -> Closed Won) cycles smoothly so spectators see every gate move
+      if (gateIndex === 2) {
+        if (t >= 0.9 && t < 1.35) return 'warn';
+        if (t >= 1.35 && t < 2.8) return 'closed';
+        if (t >= 6.0 && t < 6.45) return 'warn';
+        if (t >= 6.45 && t < 7.9) return 'closed';
+        if (t >= 11.1 && t < 11.6) return 'warn';
+        if (t >= 11.6 && t < 13.4) return 'closed';
+        return 'open';
+      }
+      return 'open';
+    }
     if (this.phase !== 'playing') return 'open';
     const t = this.elapsedInRound;
     let cycle: number;
@@ -850,20 +879,49 @@ export class DealEngine {
 
     const lerp = THREE.MathUtils.lerp;
 
-    // Reset loop cleanly after ~13.8s
-    if (t > 13.8) {
+    // Loop smoothly after ~15.4s so viewers can study every step
+    if (t > 15.4) {
       this.startDemo();
       return;
     }
 
-    if (t < 4.4) {
-      // Step 1: Plain white card -> Stage 2 reveal (+$180) -> Closed Won!
+    if (t < 6.0) {
+      // Step 1: Plain white card -> reveal in Stage 2 -> WAIT for closed red gate -> sweep to Closed Won!
       this.demoStep = 1;
-      this.demoCaption = '1. Plain cards hide their value — drag into Stage 2 to reveal, then Closed Won.';
-      const u = THREE.MathUtils.clamp((t - 0.4) / 3.2, 0, 1);
-      const x = lerp(BOARD_LAYOUT.lanes[0].centerX, BOARD_LAYOUT.lanes[3].centerX, u);
-      const z = -1.9 + Math.sin(u * Math.PI) * 0.45;
-      const y = t < 0.4 ? 0.55 : 1.18;
+      let x: number;
+      let z = -1.9;
+      let y = 1.18;
+
+      if (t < 0.4) {
+        this.demoCaption = '1. Plain cards hide their value — drag into Stage 2 to reveal.';
+        x = BOARD_LAYOUT.lanes[0].centerX;
+        y = 0.55;
+      } else if (t < 2.2) {
+        this.demoCaption = '1. Plain cards hide their value — drag into Stage 2 to reveal.';
+        const u = THREE.MathUtils.clamp((t - 0.4) / 1.65, 0, 1);
+        x = lerp(BOARD_LAYOUT.lanes[0].centerX, -1.35, u);
+        z = -1.9 + Math.sin(u * Math.PI) * 0.28;
+      } else if (t < 3.7) {
+        // Visually pause right in front of the closed red Gate 2!
+        this.demoCaption = '1. Gates flash amber & lock red — pause here until the gate slides green!';
+        x = -1.35;
+        if (!this.demoResolvedFlags.has('gate-wait-callout')) {
+          this.demoResolvedFlags.add('gate-wait-callout');
+          this.projectWorldCallout(
+            new THREE.Vector3(-0.15, 0.9, -1.9),
+            'WAIT FOR GREEN',
+            'info',
+            'GATE CLOSED',
+          );
+          this.sound.playGateBounce();
+        }
+      } else {
+        this.demoCaption = '1. Gate is open! Sweep verified deals all the way into Closed Won.';
+        const u = THREE.MathUtils.clamp((t - 3.7) / 1.75, 0, 1);
+        x = lerp(-1.35, BOARD_LAYOUT.lanes[3].centerX, u);
+        z = -1.9 + Math.sin(u * Math.PI) * 0.3;
+      }
+
       goodCard.targetPos.set(x, y, z);
       this.demoPointerGroup.position.set(x, y + 0.25, z);
 
@@ -871,15 +929,15 @@ export class DealEngine {
         this.demoResolvedFlags.add('good-reveal');
         this.revealCard(goodCard, false);
       }
-      if (u >= 0.99 && !this.demoResolvedFlags.has('good-won')) {
+      if (t >= 5.45 && !this.demoResolvedFlags.has('good-won')) {
         this.demoResolvedFlags.add('good-won');
         this.resolveWon(goodCard);
       }
-    } else if (t < 8.8) {
+    } else if (t < 10.4) {
       // Step 2: Plain card flips into TOXIC TRAP -> Swerve down into Shredder for bonus!
       this.demoStep = 2;
       this.demoCaption = '2. Revealed a bad trap? Drop it into the Shredder bin for bonus points instead of Won.';
-      const localT = t - 4.4;
+      const localT = t - 6.0;
       if (localT < 1.55) {
         const u = THREE.MathUtils.clamp(localT / 1.55, 0, 1);
         const x = lerp(BOARD_LAYOUT.lanes[0].centerX, BOARD_LAYOUT.lanes[1].centerX, u);
@@ -903,8 +961,8 @@ export class DealEngine {
     } else {
       // Step 3: Shiny Gold card -> BETRAYS you in Stage 3 -> Save yourself in the Shredder!
       this.demoStep = 3;
-      this.demoCaption = '3. Beware greed! A shiny Gold VIP card can betray you in Stage 3 — shred it fast.';
-      const localT = t - 8.8;
+      this.demoCaption = '3. Beware greed! One hidden Gold VIP card betrays you in Stage 3 — shred it fast.';
+      const localT = t - 10.4;
       if (localT < 2.15) {
         const u = THREE.MathUtils.clamp(localT / 2.15, 0, 1);
         const x = lerp(BOARD_LAYOUT.lanes[0].centerX, BOARD_LAYOUT.lanes[2].centerX, u);

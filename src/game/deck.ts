@@ -18,6 +18,8 @@ const STANDARD_COMPANIES = [
 const GOLD_COMPANIES = [
   ['Apex Global Aero', 'Victoria Vance', 'Enterprise 500-seat'],
   ['Meridian BioTech', 'Arthur Lin', 'Multi-year platform'],
+  ['Vanguard Cloud', 'Elena Rostova', 'Global enterprise tier'],
+  ['Crestline Systems', 'Devon Brooks', 'Executive SLA suite'],
 ];
 
 const HOT_COMPANIES = [
@@ -52,25 +54,26 @@ function shuffle<T>(arr: T[]): T[] {
 
 /**
  * Generates the exact 20-lead CRM deck for a round:
- * - 18 cards start PLAIN (unrevealed white/slate look in Stage 1) and flip to reveal
+ * - 16 cards start PLAIN (unrevealed white/slate look in Stage 1) and flip to reveal
  *   their true value once dragged into Stage 2 (Qualified):
- *   - 11 Standard deals (+$100 to +$190)
- *   - 2 Hot Express leads (+$160 and +1.5s time bonus)
+ *   - 9 Standard deals (+$110 to +$190)
+ *   - 2 Hot Express leads (+$165 and +1.5s time bonus)
  *   - 3 Spam / Junk leads (-$120 if closed, +$30 if shredded)
  *   - 2 Rare Toxic Chargebacks (-$380 and -2.0s if closed, +$90 if shredded)
- * - Only 2 rare "Best" Gold VIP cards show their shiny gold appearance at the start:
- *   - 1 genuine Enterprise Gold (+$480)
- *   - 1 Betrayal Gold (looks identical to the best card, then flips & BETRAYS you in Stage 3: -$450 & -2.0s! Shred it for +$130!)
+ * - 4 premium shiny Gold VIP cards are randomly shuffled anywhere in the deck:
+ *   - 3 genuine Enterprise Gold deals (+$380, +$420, +$460)
+ *   - 1 Betrayal Gold card (looks identical to the best card, then flips & BETRAYS you in Stage 3: -$450 & -2.0s! Shred it for +$130!)
  */
 export function generateRoundDeck(): DealCardData[] {
-  const stdPool = shuffle(STANDARD_COMPANIES).slice(0, 11);
-  const goldPick = shuffle(GOLD_COMPANIES)[0];
+  const stdPool = shuffle(STANDARD_COMPANIES).slice(0, 9);
+  const goldPool = shuffle(GOLD_COMPANIES).slice(0, 3);
   const hotPool = shuffle(HOT_COMPANIES).slice(0, 2);
   const spamPool = shuffle(SPAM_COMPANIES).slice(0, 3);
   const toxicPool = shuffle(TOXIC_COMPANIES).slice(0, 2);
   const trojanPick = shuffle(TROJAN_COMPANIES)[0];
 
-  const standardValues = [110, 120, 130, 135, 140, 150, 155, 165, 175, 185, 195];
+  const standardValues = [110, 120, 130, 140, 150, 160, 170, 180, 190];
+  const goldValues = [380, 420, 460];
 
   const raw: Omit<DealCardData, 'index' | 'id'>[] = [];
 
@@ -134,21 +137,22 @@ export function generateRoundDeck(): DealCardData[] {
     });
   });
 
-  // Only 2 visible shiny Gold cards in the whole deck — one genuine, one betrayal trap!
-  const realGold: Omit<DealCardData, 'index' | 'id'> = {
-    company: goldPick[0],
-    contact: goldPick[1],
-    subtitle: goldPick[2],
-    kind: 'gold',
-    wonValue: 480,
-    shredValue: -120,
-    wonTimeBonus: 0,
-    startsVisible: true,
-    revealed: true,
-    stage: 0,
-  };
+  goldPool.forEach(([company, contact, subtitle], i) => {
+    raw.push({
+      company,
+      contact,
+      subtitle,
+      kind: 'gold',
+      wonValue: goldValues[i % goldValues.length],
+      shredValue: -120,
+      wonTimeBonus: 0,
+      startsVisible: true,
+      revealed: true,
+      stage: 0,
+    });
+  });
 
-  const betrayalGold: Omit<DealCardData, 'index' | 'id'> = {
+  raw.push({
     company: trojanPick[0],
     contact: trojanPick[1],
     subtitle: trojanPick[2],
@@ -156,18 +160,14 @@ export function generateRoundDeck(): DealCardData[] {
     wonValue: -450,
     shredValue: 130,
     wonTimeBonus: -2.0,
-    disguiseValue: 480,
+    disguiseValue: 460,
     startsVisible: true,
     revealed: false,
     stage: 0,
-  };
+  });
 
-  const deck = shuffle(raw);
-  // Place both rare shiny Gold cards near the top of the two Stage 1 stacks so players spot them immediately
-  // (but randomize which stack holds the real gold vs betrayal so you can never memorize it!).
-  const topGoldPair = Math.random() < 0.5 ? [realGold, betrayalGold] : [betrayalGold, realGold];
-  // Insert near indices 15..19 (top layers of the 2x10 stacks)
-  const all = [...deck, ...topGoldPair];
+  // Shuffle ALL 20 cards uniformly so the 4 premium Gold cards sit at random positions in the stacks
+  const all = shuffle(raw);
 
   return all.map((card, index) => ({
     ...card,
